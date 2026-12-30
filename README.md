@@ -2,8 +2,8 @@
 
 A super futuristic, full astronomical website — galaxies, planets, stars, black holes, constellations, cosmology and everything cosmic.
 
-**Live:** https://celestial-universe-space.netlify.app/  
-**Mirror:** https://eminentrahul.github.io/celestial-universe/
+**Live:** https://eminentrahul.github.io/celestial-universe/  
+**Mirror:** https://celestial-universe-space.netlify.app/ (Netlify deploys paused 30 Dec 2026 — team credits exhausted; narration clips pending there)
 
 ## What's inside
 
