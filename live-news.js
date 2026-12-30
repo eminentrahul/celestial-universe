@@ -73,13 +73,13 @@
     "<div class='cu-grid' id='cu-launches'></div>";
 
   function mount() {
-    var heads = document.querySelectorAll("h1,h2,h3");
-    for (var i = 0; i < heads.length; i++) {
-      if (/mission control/i.test(heads[i].textContent || "")) {
-        var host = heads[i].closest("section") || heads[i].parentElement;
-        if (host && host.parentNode) { host.parentNode.insertBefore(section, host.nextSibling); return; }
-      }
-    }
+    /* Place the live feed at the end of the main content, before the footer.
+       (Inserting after the Mission Control heading landed after the footer,
+       because that heading's section wraps most of the page.) */
+    var main = document.querySelector("main");
+    if (main) { main.appendChild(section); return; }
+    var footer = document.querySelector("footer");
+    if (footer && footer.parentNode) { footer.parentNode.insertBefore(section, footer); return; }
     document.body.appendChild(section);
   }
 
