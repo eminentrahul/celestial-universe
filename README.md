@@ -19,3 +19,4 @@ A super futuristic, full astronomical website — galaxies, planets, stars, blac
 ## Tech
 
 Single-page static site (`index.html` + `live-news.js`), hosted free on GitHub Pages. No build step, no sign-up.
+- Motion: [transitions.dev](https://transitions.dev) free recipes (button press & hover, modal open/close, panel reveal, text states swap, texts reveal) adapted as CSS motion tokens, with full `prefers-reduced-motion` support.

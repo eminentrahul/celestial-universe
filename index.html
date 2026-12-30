@@ -512,6 +512,120 @@ footer nav a:hover{color:#fff}
   *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
   html{scroll-behavior:auto}.reveal{opacity:1;transform:none}
 }
+
+/* ---------- motion refresh ----------
+   Adapted from transitions.dev free recipes (Button press and hover,
+   Modal open/close, Panel reveal, Text states swap, Texts reveal):
+   https://transitions.dev — tokens retuned for Celestial Universe.
+   Only transform / opacity / filter / scale animate; reduced-motion
+   users keep the instant experience via the guard at the end. */
+:root{
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --press-hover-in:120ms; --press-hover-out:200ms;
+  --press-dur:80ms; --press-release:150ms; --press-scale:.97; --press-icon-scale:.95;
+  --modal-open-dur:250ms; --modal-close-dur:150ms; --modal-scale:.96;
+  --panel-open-dur:400ms; --panel-blur:2px;
+  --text-swap-dur:180ms;
+}
+/* button press and hover: hover colour in fast, out slow; press dips, release springs */
+.btn,.chip,.tool-btn,.hud-btn,.legend button,.spectrum button,.tl-btn{
+  transition:scale var(--press-release) var(--ease-out),transform .25s var(--ease-out),
+    background-color var(--press-hover-out) ease,color var(--press-hover-out) ease,
+    border-color var(--press-hover-out) ease,box-shadow .3s var(--ease-out)}
+@media(hover:hover) and (pointer:fine){
+  .btn:hover,.chip:hover,.tool-btn:hover,.hud-btn:hover,.legend button:hover,
+  .spectrum button:hover,.tl-btn:hover{
+    transition-duration:var(--press-release),.25s,var(--press-hover-in),
+      var(--press-hover-in),var(--press-hover-in),.3s}
+}
+.btn:active,.chip:active,.tool-btn:active,.hud-btn:active,.legend button:active,
+.spectrum button:active,.tl-btn:active{
+  scale:var(--press-scale);
+  transition-duration:var(--press-dur),.25s,var(--press-hover-in),
+    var(--press-hover-in),var(--press-hover-in),.3s}
+.modal-close,#tourClose{transition:scale var(--press-release) var(--ease-out),
+  background-color var(--press-hover-out) ease,border-color var(--press-hover-out) ease}
+.modal-close:active,#tourClose:active{scale:var(--press-icon-scale);
+  transition-duration:var(--press-dur),var(--press-hover-in),var(--press-hover-in)}
+/* nav + footer links fade instead of snapping */
+nav.main a,footer nav a{transition:color var(--press-hover-out) ease,
+  background-color var(--press-hover-out) ease}
+@media(hover:hover) and (pointer:fine){
+  nav.main a:hover,footer nav a:hover{transition-duration:var(--press-hover-in),var(--press-hover-in)}
+}
+/* keyboard focus ring: instant, clearly visible, never on mouse click */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,
+[tabindex]:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+/* cards: property-specific motion (was transition:.3s on everything) */
+.gal-card,.obj-card{transition:transform .35s var(--ease-out),border-color .2s ease,
+  box-shadow .35s var(--ease-out),scale var(--press-release) var(--ease-out)}
+.gal-card:active,.obj-card:active{scale:.99;
+  transition-duration:.35s,.2s,.35s,var(--press-dur)}
+.obj-card .visual img{transition:transform .8s var(--ease-out)}
+/* hero texts reveal: staggered rise with a soft cross-blur on load */
+@keyframes heroRise{from{opacity:0;transform:translateY(22px);filter:blur(4px)}
+  to{opacity:1;transform:none;filter:blur(0)}}
+.hero-inner>*{animation:heroRise .9s var(--ease-out) backwards}
+.hero-inner>*:nth-child(2){animation-delay:.08s}
+.hero-inner>*:nth-child(3){animation-delay:.16s}
+.hero-inner>*:nth-child(4){animation-delay:.24s}
+.hero-inner>*:nth-child(5){animation-delay:.34s}
+/* scroll reveal on the shared ease */
+.reveal{transition:opacity .8s var(--ease-out),transform .8s var(--ease-out)}
+/* panel reveal: tab panels slide, fade and cross-blur in */
+@keyframes panelReveal{from{opacity:0;transform:translateY(14px);filter:blur(var(--panel-blur))}
+  to{opacity:1;transform:none;filter:blur(0)}}
+.tab-panel:not([hidden]){animation:panelReveal var(--panel-open-dur) var(--ease-out) backwards}
+/* text states swap: destination card contents resolve through blur, staggered */
+@keyframes textSwapIn{from{opacity:0;transform:translateY(6px);filter:blur(2px)}
+  to{opacity:1;transform:none;filter:blur(0)}}
+.dest-card.swap-in .type,.dest-card.swap-in h3,.dest-card.swap-in p,
+.dest-card.swap-in .dest-stats{animation:textSwapIn var(--text-swap-dur) ease-in-out backwards}
+.dest-card.swap-in h3{animation-delay:.03s}
+.dest-card.swap-in p{animation-delay:.06s}
+.dest-card.swap-in .dest-stats{animation-delay:.09s}
+/* modal open/close: scale + fade, faster out than in; backdrop fades with it */
+@keyframes modalIn{from{opacity:0;transform:scale(var(--modal-scale)) translateY(8px)}
+  to{opacity:1;transform:none}}
+@keyframes modalOut{from{opacity:1;transform:none}
+  to{opacity:0;transform:scale(var(--modal-scale)) translateY(6px)}}
+@keyframes backdropIn{from{opacity:0}to{opacity:1}}
+@keyframes backdropOut{from{opacity:1}to{opacity:0}}
+dialog#objModal[open]{animation:modalIn var(--modal-open-dur) var(--ease-out) backwards}
+dialog#objModal.is-closing{animation:modalOut var(--modal-close-dur) var(--ease-out) both}
+dialog#objModal[open]::backdrop{animation:backdropIn var(--modal-open-dur) ease backwards}
+dialog#objModal.is-closing::backdrop{animation:backdropOut var(--modal-close-dur) ease both}
+/* guided tour card: panel reveal with cross-blur; progress on the shared ease */
+#tourCard{filter:blur(var(--panel-blur));
+  transition:transform .4s var(--ease-out),opacity .4s var(--ease-out),filter .4s var(--ease-out)}
+#tourCard.on{filter:blur(0)}
+#tourSpot{transition:opacity .35s var(--ease-out)}
+.tour-progress i{transition:width .5s var(--ease-out)}
+.meter i{transition:width 1s var(--ease-out)}
+/* filterable grids: cards enter staggered (backwards fill keeps hover lift working) */
+@keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#objGrid .obj-card,#moonGrid .info-card,#catGrid .cat-card{
+  animation:cardIn .45s var(--ease-out) backwards}
+#objGrid .obj-card:nth-child(2),#moonGrid .info-card:nth-child(2),
+#catGrid .cat-card:nth-child(2){animation-delay:.04s}
+#objGrid .obj-card:nth-child(3),#moonGrid .info-card:nth-child(3),
+#catGrid .cat-card:nth-child(3){animation-delay:.08s}
+#objGrid .obj-card:nth-child(4),#moonGrid .info-card:nth-child(4),
+#catGrid .cat-card:nth-child(4){animation-delay:.12s}
+#objGrid .obj-card:nth-child(5),#moonGrid .info-card:nth-child(5),
+#catGrid .cat-card:nth-child(5){animation-delay:.16s}
+#objGrid .obj-card:nth-child(n+6),#moonGrid .info-card:nth-child(n+6),
+#catGrid .cat-card:nth-child(n+6){animation-delay:.2s}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-delay:0s!important;transition-delay:0s!important}
+  .hero-inner>*,.tab-panel:not([hidden]),.dest-card.swap-in .type,.dest-card.swap-in h3,
+  .dest-card.swap-in p,.dest-card.swap-in .dest-stats,dialog#objModal[open],
+  dialog#objModal[open]::backdrop,#objGrid .obj-card,#moonGrid .info-card,
+  #catGrid .cat-card{animation:none!important}
+  #tourCard{filter:none}
+  .btn:active,.chip:active,.gal-card:active,.obj-card:active,
+  .modal-close:active,#tourClose:active{scale:none}
+}
 </style>
 </head>
 <body>
@@ -1309,6 +1423,8 @@ footer nav a:hover{color:#fff}
 (function(){
 "use strict";
 var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* iOS Safari only applies :active while a touch listener exists (transitions.dev) */
+document.addEventListener("touchstart",function(){},{passive:true});
 function $(id){return document.getElementById(id)}
 function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
 
@@ -1373,6 +1489,11 @@ function setDest(i){
     return "<div><b>"+s[0]+"</b><span>"+s[1]+"</span></div>"}).join("");
   Array.prototype.forEach.call(destRow.children,function(c,j){
     c.classList.toggle("active",j===i);c.setAttribute("aria-pressed",j===i?"true":"false")});
+  var destCard=document.querySelector(".dest-card");
+  if(destCard&&setDest._init&&!reduced){
+    destCard.classList.remove("swap-in");void destCard.offsetWidth;
+    destCard.classList.add("swap-in");}
+  setDest._init=true;
   if(window.__setGalaxy)window.__setGalaxy(d);
 }
 setDest(0);
@@ -1639,8 +1760,15 @@ function openObject(i){
     return "<div><b>"+s[0]+"</b><span>"+s[1]+"</span></div>"}).join("");
   if(typeof modal.showModal==="function")modal.showModal();
 }
-$("modalClose").addEventListener("click",function(){modal.close()});
-modal.addEventListener("click",function(e){if(e.target===modal)modal.close()});
+function closeModal(){
+  if(!modal.open||modal.classList.contains("is-closing"))return;
+  if(reduced){modal.close();return}
+  modal.classList.add("is-closing");
+  setTimeout(function(){modal.close();modal.classList.remove("is-closing")},160);
+}
+$("modalClose").addEventListener("click",closeModal);
+modal.addEventListener("click",function(e){if(e.target===modal)closeModal()});
+modal.addEventListener("cancel",function(e){e.preventDefault();closeModal()});
 
 /* ---------- scale ---------- */
 var SCALE=[
