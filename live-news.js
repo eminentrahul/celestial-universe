@@ -184,3 +184,74 @@
     document.addEventListener("DOMContentLoaded", function () { mount(); renderFilters(); load(); });
   } else { mount(); renderFilters(); load(); }
 })();
+
+/* Guided-tour narration fallback for the public edition.
+   The recorded tour clips (assets/tour-*.mp3) live in the Space and are not
+   part of the static export, so on GitHub Pages/Netlify they 404 and the
+   tour would sit silent without auto-advancing. When a clip fails to load,
+   speak the on-screen tour text with the browser's voice instead, and fire
+   the same play/ended events the tour already listens for (ambient ducking
+   + auto-advance keep working). */
+(function () {
+  "use strict";
+  if (!("speechSynthesis" in window)) return;
+  var token = 0, pausedByUs = false, speaking = false;
+  function el(id) { return document.getElementById(id); }
+  function tourOpen() { var c = el("tourCard"); return c && c.classList.contains("on"); }
+  function cancel() { token++; speaking = false; pausedByUs = false; try { speechSynthesis.cancel(); } catch (e) {} }
+  function speak() {
+    var textEl = el("tourText"), audio = el("tourAudio");
+    if (!textEl || !audio || !tourOpen()) return;
+    var text = (textEl.textContent || "").trim();
+    if (!text) return;
+    cancel();
+    var my = token;
+    var u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.98; u.pitch = 1;
+    var voices = speechSynthesis.getVoices() || [];
+    for (var i = 0; i < voices.length; i++) {
+      if (/en[-_]IN/i.test(voices[i].lang)) { u.voice = voices[i]; break; }
+    }
+    if (!u.voice) for (var j = 0; j < voices.length; j++) {
+      if (/^en/i.test(voices[j].lang)) { u.voice = voices[j]; break; }
+    }
+    speaking = true;
+    u.onend = u.onerror = function () {
+      if (my !== token) return;
+      speaking = false;
+      if (tourOpen()) audio.dispatchEvent(new Event("ended"));
+    };
+    audio.dispatchEvent(new Event("play"));
+    speechSynthesis.speak(u);
+  }
+  function init() {
+    var audio = el("tourAudio");
+    if (!audio) return;
+    audio.addEventListener("error", function () {
+      if (/assets\/tour-/.test(audio.getAttribute("src") || "")) setTimeout(speak, 60);
+    }, true);
+    document.addEventListener("click", function (e) {
+      var t = e.target && e.target.closest ? e.target.closest("button") : null;
+      if (!t) return;
+      if (t.id === "tourPause" && (speaking || pausedByUs)) {
+        e.stopPropagation(); e.preventDefault();
+        if (pausedByUs) {
+          pausedByUs = false; speechSynthesis.resume();
+          t.textContent = "❚❚ Pause voice"; t.setAttribute("aria-pressed", "false");
+        } else {
+          pausedByUs = true; speechSynthesis.pause();
+          t.textContent = "▶ Resume voice"; t.setAttribute("aria-pressed", "true");
+        }
+      } else if (t.id === "tourVoice" && speaking) {
+        cancel();
+      } else if (["tourNext", "tourBack", "tourExit", "tourClose"].indexOf(t.id) !== -1) {
+        cancel();
+      }
+    }, true);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") cancel();
+    }, true);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
